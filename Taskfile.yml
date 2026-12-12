@@ -1,0 +1,104 @@
+version: "3"
+
+env:
+  GOLANGCI_LINT_CACHE: "{{.ROOT_DIR}}/.golangci-lint-cache"
+
+vars:
+  TASK:
+    sh: |
+      if [ -x "{{.ROOT_DIR}}/tools/task" ]; then
+        printf '%s' "{{.ROOT_DIR}}/tools/task"
+      else
+        command -v task
+      fi
+  GOFUMPT:
+    sh: |
+      if [ -x "{{.ROOT_DIR}}/tools/gofumpt" ]; then
+        printf '%s' "{{.ROOT_DIR}}/tools/gofumpt"
+      else
+        command -v gofumpt
+      fi
+  GOLANGCI_LINT:
+    sh: |
+      if [ -x "{{.ROOT_DIR}}/tools/golangci-lint" ]; then
+        printf '%s' "{{.ROOT_DIR}}/tools/golangci-lint"
+      else
+        command -v golangci-lint
+      fi
+  GOTESTSUM:
+    sh: |
+      if [ -x "{{.ROOT_DIR}}/tools/gotestsum" ]; then
+        printf '%s' "{{.ROOT_DIR}}/tools/gotestsum"
+      else
+        command -v gotestsum
+      fi
+
+tasks:
+  test:
+    desc: Run all unit tests
+    cmds:
+      - mkdir -p out
+      - "{{.GOTESTSUM}} --format pkgname-and-test-fails --format-icons default --junitfile out/junit.xml -- ./... -count=1"
+
+  lint:check:
+    desc: Check for lint issues without modifying files
+    cmds:
+      - "{{.GOLANGCI_LINT}} version"
+      - "{{.GOLANGCI_LINT}} cache clean"
+      - "{{.GOLANGCI_LINT}} run --verbose"
+
+  lint:fix:
+    desc: Apply supported lint fixes and fail if issues remain
+    cmds:
+      - "{{.GOLANGCI_LINT}} version"
+      - "{{.GOLANGCI_LINT}} cache clean"
+      - "{{.GOLANGCI_LINT}} run --fix --verbose"
+
+  fmt:check:
+    desc: Check Go formatting
+    cmds:
+      - test -z "$({{.GOFUMPT}} -l .)"
+
+  fmt:fix:
+    desc: Format all Go files and check for remaining violations
+    cmds:
+      - "{{.GOFUMPT}} -w ."
+      - task: fmt:check
+
+  gofix:check:
+    desc: Check for Go modernization changes without modifying files
+    cmds:
+      - go fix -diff ./...
+
+  gofix:fix:
+    desc: Apply Go modernization and check for remaining changes
+    cmds:
+      - go fix ./...
+      - task: gofix:check
+
+  verify:
+    desc: Run all read-only checks and unit tests
+    deps:
+      - lint:check
+      - fmt:check
+      - gofix:check
+      - test
+
+  tidy:
+    desc: Apply modernization, lint fixes, and formatting in order
+    cmds:
+      - task: gofix:fix
+      - task: lint:fix
+      - task: fmt:fix
+
+  default:
+    desc: List documented tasks
+    cmds:
+      - '"{{.TASK}}" --list'
+    silent: true
+
+  ci:
+    desc: Run unit tests and verification
+    cmds:
+      - task: test
+      - task: verify
