@@ -23,11 +23,11 @@ func TestSplitWords(t *testing.T) {
 		},
 		"protected literal and parameter": {
 			input: "ThenTheAPIHasAURL",
-			want:  []string{"Then", "The", "API", "Has", "A", "URL"},
+			want:  []string{"Then", "The", "API", "Has", "AURL"},
 		},
 		"unprotected literal": {
 			input: "ThenAPIHasAURL",
-			want:  []string{"Then", "A", "PI", "Has", "A", "URL"},
+			want:  []string{"Then", "API", "Has", "AURL"},
 		},
 		"bare acronym": {
 			input: "ThenHTTPSIsUsedToDownloadAFile",
@@ -39,7 +39,7 @@ func TestSplitWords(t *testing.T) {
 		},
 		"label after A": {
 			input: "GivenAAPI",
-			want:  []string{"Given", "A", "API"},
+			want:  []string{"Given", "AAPI"},
 		},
 		"legacy capital case": {
 			input: "ThenTheApiHasAUrl",
@@ -47,11 +47,11 @@ func TestSplitWords(t *testing.T) {
 		},
 		"protected repeated A": {
 			input: "ThenTheAAPIHasAURL",
-			want:  []string{"Then", "The", "AAPI", "Has", "A", "URL"},
+			want:  []string{"Then", "The", "AAPI", "Has", "AURL"},
 		},
 		"unicode acronym": {
 			input: "ThenThe\u00c4PIHasAURL",
-			want:  []string{"Then", "The", "\u00c4PI", "Has", "A", "URL"},
+			want:  []string{"Then", "The", "\u00c4PI", "Has", "AURL"},
 		},
 		"attached digits": {
 			input: "ThenHTTP2IsReady",
@@ -59,7 +59,7 @@ func TestSplitWords(t *testing.T) {
 		},
 		"digit suffixed label": {
 			input: "GivenAURL2",
-			want:  []string{"Given", "A", "URL2"},
+			want:  []string{"Given", "AURL2"},
 		},
 		"single letter with digit": {
 			input: "ThenA2IsReady",
@@ -67,7 +67,7 @@ func TestSplitWords(t *testing.T) {
 		},
 		"attached underscore": {
 			input: "ThenThe_API",
-			want:  []string{"Then", "The_", "A", "PI"},
+			want:  []string{"Then", "The_", "API"},
 		},
 		"adjacent acronyms": {
 			input: "ThenHTTPURLIsReady",

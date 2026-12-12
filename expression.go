@@ -42,7 +42,7 @@ func splitWords(name string) []string {
 		words = append(words, string(runes[start:]))
 	}
 
-	return splitArticles(words)
+	return words
 }
 
 func splitArticles(words []string) []string {
@@ -79,6 +79,8 @@ func expression(words []string, signature reflect.Type) (string, error) {
 	if signature.NumIn() == 0 {
 		return literalExpression(words), nil
 	}
+
+	words = splitArticles(words)
 
 	var parts []string
 

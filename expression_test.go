@@ -122,6 +122,49 @@ type bareAcronymDriver struct{}
 
 func (*bareAcronymDriver) ThenHTTPSIsUsedToDownloadAFile() {}
 
+func TestRegisterPreservesParameterlessAcronyms(t *testing.T) {
+	t.Parallel()
+
+	tests := map[string]struct{ acronym string }{
+		"uppercase": {acronym: "API"},
+		"lowercase": {acronym: "api"},
+		"mixed":     {acronym: "aPi"},
+	}
+
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			feature := fmt.Sprintf(`Feature: Literal acronyms
+  Scenario: Parameterless methods do not introduce articles
+    Then %s is ready
+    Then %s2 is ready
+`, tc.acronym, tc.acronym)
+			status, output := runFeature(t, &parameterlessAcronymDriver{}, feature)
+
+			g := NewWithT(t)
+			g.Expect(status).To(Equal(0), output)
+		})
+	}
+}
+
+func TestRegisterRejectsSplitParameterlessAcronym(t *testing.T) {
+	t.Parallel()
+
+	status, output := runFeature(t, &parameterlessAcronymDriver{}, `Feature: Literal acronyms
+  Scenario: An acronym is not an article followed by a word
+    Then a pi is ready
+`)
+
+	g := NewWithT(t)
+	g.Expect(status).NotTo(Equal(0), output)
+}
+
+type parameterlessAcronymDriver struct{}
+
+func (*parameterlessAcronymDriver) ThenAPIIsReady()  {}
+func (*parameterlessAcronymDriver) ThenAPI2IsReady() {}
+
 func TestRegisterSupportsDigitSuffixedAcronyms(t *testing.T) {
 	t.Parallel()
 
