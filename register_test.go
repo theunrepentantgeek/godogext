@@ -182,7 +182,38 @@ type invalidReturnDriver struct{}
 func (*invalidReturnDriver) GivenAValidStep()    {}
 func (*invalidReturnDriver) ThenInvalid() string { return "invalid" }
 
-func TestRegisterRejectsDuplicateExpressions(t *testing.T) {
+func TestRegisterAllowsIdenticalExpressionsAcrossKeywords(t *testing.T) {
+	t.Parallel()
+
+	driver := &keywordDriver{}
+	status, output := runFeature(t, driver, `Feature: Keyword-specific expressions
+  Scenario: Identical text invokes the matching keyword's method
+    Given the selection is ready
+    When the selection is ready
+    Then the selection is ready
+`)
+
+	g := NewWithT(t)
+	g.Expect(status).To(Equal(0), output)
+
+	g.Expect(driver.calls).To(Equal([]string{"Given", "When", "Then"}))
+}
+
+type keywordDriver struct{ calls []string }
+
+func (d *keywordDriver) GivenTheSelectionIsReady() {
+	d.calls = append(d.calls, "Given")
+}
+
+func (d *keywordDriver) WhenTheSelectionIsReady() {
+	d.calls = append(d.calls, "When")
+}
+
+func (d *keywordDriver) ThenTheSelectionIsReady() {
+	d.calls = append(d.calls, "Then")
+}
+
+func TestRegisterRejectsDuplicateExpressionsWithinKeyword(t *testing.T) {
 	t.Parallel()
 
 	var err error
@@ -194,15 +225,15 @@ func TestRegisterRejectsDuplicateExpressions(t *testing.T) {
 
 	g.Expect(err).To(MatchError(And(
 		ContainSubstring("duplicate"),
-		ContainSubstring("GivenTheSelectionIsReady"),
-		ContainSubstring("ThenTheSelectionIsReady"),
+		ContainSubstring("GivenAValue"),
+		ContainSubstring("GivenAnValue"),
 	)))
 }
 
 type duplicateDriver struct{}
 
-func (*duplicateDriver) GivenTheSelectionIsReady() {}
-func (*duplicateDriver) ThenTheSelectionIsReady()  {}
+func (*duplicateDriver) GivenAValue(_ string)  {}
+func (*duplicateDriver) GivenAnValue(_ string) {}
 
 func TestRegisterDoesNotPartiallyRegister(t *testing.T) {
 	t.Parallel()

@@ -46,8 +46,13 @@ func Register(ctx *godog.ScenarioContext, driver any) error {
 }
 
 func discover(value reflect.Value) ([]definition, error) {
+	type stepKey struct {
+		keyword    string
+		expression string
+	}
+
 	definitions := make([]definition, 0, value.Type().NumMethod())
-	methods := make(map[string]string)
+	methods := make(map[stepKey]string)
 
 	for method := range value.Type().NumMethod() {
 		name := value.Type().Method(method).Name
@@ -62,12 +67,14 @@ func discover(value reflect.Value) ([]definition, error) {
 			return nil, eris.Wrapf(err, "register BDD method %s", name)
 		}
 
-		if previous, exists := methods[step.expression]; exists {
+		key := stepKey{keyword: step.keyword, expression: step.expression}
+		if previous, exists := methods[key]; exists {
 			return nil, eris.Errorf("register BDD methods %s and %s: duplicate expression %s",
 				previous, name, step.expression)
 		}
 
-		methods[step.expression] = name
+		methods[key] = name
+
 		definitions = append(definitions, step)
 	}
 
