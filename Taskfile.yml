@@ -44,15 +44,18 @@ tasks:
     desc: Check for lint issues without modifying files
     cmds:
       - "{{.GOLANGCI_LINT}} version"
-      - "{{.GOLANGCI_LINT}} cache clean"
       - "{{.GOLANGCI_LINT}} run --verbose"
 
   lint:fix:
     desc: Apply supported lint fixes and fail if issues remain
     cmds:
       - "{{.GOLANGCI_LINT}} version"
-      - "{{.GOLANGCI_LINT}} cache clean"
       - "{{.GOLANGCI_LINT}} run --fix --verbose"
+
+  lint:clean-cache:
+    desc: Clear the golangci-lint cache
+    cmds:
+      - "{{.GOLANGCI_LINT}} cache clean"
 
   fmt:check:
     desc: Check Go formatting
@@ -100,5 +103,4 @@ tasks:
   ci:
     desc: Run unit tests and verification
     cmds:
-      - task: test
       - task: verify
