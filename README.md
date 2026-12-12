@@ -1,4 +1,4 @@
-# godog-ext
+# godogext
 
 I'm finding the [godog](https://github.com/cucumber/godog) BDD library extremely useful for specifying desired behaviour of code, particularly when I'm having an agent do the implementation.
 
@@ -22,7 +22,7 @@ import (
     "fmt"
 
     "github.com/cucumber/godog"
-    godogext "github.com/theunrepentantgeek/godog-ext"
+    godogext "github.com/theunrepentantgeek/godogext"
 )
 
 type counterDriver struct {
