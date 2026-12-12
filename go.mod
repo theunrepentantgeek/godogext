@@ -1,4 +1,4 @@
-module github.com/theunrepentantgeek/godog-ext
+module github.com/theunrepentantgeek/godogext
 
 go 1.27.3
 
